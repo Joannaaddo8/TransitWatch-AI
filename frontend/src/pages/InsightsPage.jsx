@@ -12,11 +12,11 @@ function cleanText(text) {
 }
 
 function InsightsPage({ insights }) {
-  const [crewSummary, setCrewSummary] = useState(null);
+  const [opsSummary, setOpsSummary] = useState(null);
 
   useEffect(() => {
-    API.get("/crew-ai/summary")
-      .then((res) => setCrewSummary(res.data.data))
+    API.get("/summary")
+      .then((res) => setOpsSummary(res.data.data))
       .catch((err) => console.error(err));
   }, []);
 
@@ -24,7 +24,7 @@ function InsightsPage({ insights }) {
     <>
       <h2>🤖 AI Insights</h2>
 
-      {crewSummary && (
+      {opsSummary && (
         <div
           style={{
             background: "#132238",
@@ -35,16 +35,10 @@ function InsightsPage({ insights }) {
             border: "1px solid #2f4f75",
           }}
         >
-          <h3>🧠 CrewAI Multi-Agent Decision Support System</h3>
-
-          <p>🟢 Powered by CrewAI Multi-Agent Framework + Mistral LLM</p>
+          <h3>🧠 Operational Summary</h3>
 
           <p>
-            <b>Framework:</b> {crewSummary.framework}
-          </p>
-
-          <p>
-            <b>Model:</b> {crewSummary.model}
+            <b>Method:</b> {opsSummary.method}
           </p>
 
           <hr />
@@ -54,17 +48,17 @@ function InsightsPage({ insights }) {
           <h4>Current Performance</h4>
 
           <p>
-            <b>Reliability:</b> {crewSummary.metrics.reliability_score}%
+            <b>Reliability:</b> {opsSummary.metrics.reliability_score}%
           </p>
 
           <p>
             <b>Delay Frequency:</b>{" "}
-            {crewSummary.metrics.delay_frequency_percent}%
+            {opsSummary.metrics.delay_frequency_percent}%
           </p>
 
           <p>
             <b>Peak Hour:</b>{" "}
-            {crewSummary.metrics.peak_disruption_hour}
+            {opsSummary.metrics.peak_disruption_hour}
           </p>
 
           <hr />
@@ -72,9 +66,15 @@ function InsightsPage({ insights }) {
           <h4>Key Findings</h4>
 
           <ul style={{ textAlign: "left", display: "inline-block" }}>
-            <li>Route 4 is the worst performing route.</li>
-            <li>Route 2 is the second worst performer.</li>
-            <li>Peak congestion occurs around 8 AM.</li>
+            {opsSummary.metrics.worst_routes.map((route, index) => (
+              <li key={route}>
+                {route} is ranked #{index + 1} lowest for reliability.
+              </li>
+            ))}
+            <li>
+              Peak congestion occurs around{" "}
+              {opsSummary.metrics.peak_disruption_hour}.
+            </li>
           </ul>
 
           <hr />
@@ -84,12 +84,17 @@ function InsightsPage({ insights }) {
           <ul style={{ textAlign: "left", display: "inline-block" }}>
             <li>Increase service frequency during peak periods.</li>
             <li>Implement traffic signal priority where possible.</li>
-            <li>Monitor Route 4 for operational improvements.</li>
+            {opsSummary.metrics.worst_routes.length > 0 && (
+              <li>
+                Monitor {opsSummary.metrics.worst_routes[0]} for operational
+                improvements.
+              </li>
+            )}
           </ul>
 
           <hr />
 
-          <h4>LLM Analysis</h4>
+          <h4>Summary</h4>
 
 <p
   style={{
@@ -99,7 +104,7 @@ function InsightsPage({ insights }) {
     padding: "0 20px",
   }}
 >
-  {cleanText(crewSummary.summary)}
+  {cleanText(opsSummary.summary)}
 </p>
         </div>
       )}

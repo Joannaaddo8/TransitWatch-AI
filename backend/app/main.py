@@ -6,9 +6,12 @@ from app.api.routes_insights import router as insights_router
 from app.api.routes_ranking import router as ranking_router
 from app.api.routes_shapes import router as shapes_router
 from app.api.routes_vehicles import router as vehicles_router
-from app.api.routes_crew_ai import router as crew_ai_router
+from app.api.routes_summary import router as summary_router
 
-app = FastAPI()
+app = FastAPI(
+    title="TransitWatch AI API",
+    description="Transit reliability analytics built on GTFS data.",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,7 +26,7 @@ app.include_router(insights_router)
 app.include_router(ranking_router)
 app.include_router(shapes_router)
 app.include_router(vehicles_router)
-app.include_router(crew_ai_router)
+app.include_router(summary_router)
 
 
 @app.get("/")
