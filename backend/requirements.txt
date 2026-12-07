@@ -1,10 +1,7 @@
-fastapi
-uvicorn
-pandas
-numpy
-requests
-gtfs-realtime-bindings
-protobuf
-crewai[litellm]
-litellm
-python-dotenv
+fastapi==0.165.2
+uvicorn==0.55.0
+pandas==3.1.2
+numpy==2.4.6
+requests==2.34.2
+gtfs-realtime-bindings==3.0.0
+protobuf==7.36.2
